@@ -1,0 +1,28 @@
+rtmp: yes
+rtmpAddress: :1935
+
+hls: yes
+hlsAddress: :8888
+hlsVariant: mpegts
+hlsSegmentDuration: 2s
+hlsSegmentCount: 5
+hlsPartDuration: 200ms
+
+api: yes
+apiAddress: :9997
+metrics: no
+pprof: no
+
+authMethod: internal
+authInternalUsers:
+  - user: ${MTX_PUBLISH_USERNAME}
+    pass: ${MTX_PUBLISH_PASSWORD}
+    permissions:
+      - action: publish
+        path: live/stream
+
+  - user: any
+    pass:
+    permissions:
+      - action: read
+        path: live/stream

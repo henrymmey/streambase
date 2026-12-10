@@ -10,6 +10,9 @@ services:
       APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
       DATABASE_PATH: /var/www/html/storage/database/streambase.sqlite
       LOG_PATH: /var/www/html/storage/logs/app.log
+      MEDIAMTX_API_URL: http://mediamtx:9997
+      MTX_PUBLISH_USERNAME: ${MTX_PUBLISH_USERNAME:-streambase}
+      MTX_PUBLISH_PASSWORD: ${MTX_PUBLISH_PASSWORD:?Set MTX_PUBLISH_PASSWORD in .env}
     volumes:
       - streambase_database:/var/www/html/storage/database
       - streambase_logs:/var/www/html/storage/logs
@@ -25,6 +28,21 @@ services:
       - ./public:/var/www/html/public:ro
     depends_on:
       - php
+      - mediamtx
+    restart: unless-stopped
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.15.6
+    volumes:
+      - ./deploy/mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    environment:
+      MTX_PUBLISH_USERNAME: ${MTX_PUBLISH_USERNAME:-streambase}
+      MTX_PUBLISH_PASSWORD: ${MTX_PUBLISH_PASSWORD:?Set MTX_PUBLISH_PASSWORD in .env}
+    ports:
+      - "1935:1935"
+    expose:
+      - "8888"
+      - "9997"
     restart: unless-stopped
 
 volumes:

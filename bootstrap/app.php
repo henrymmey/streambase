@@ -24,5 +24,15 @@ $router = new Router();
 $router->get('/health', static function () use ($pdo): array {
     return (new Streambase\Controllers\HealthController($pdo))->handle();
 });
+$router->get('/health/stream', static function () use ($config): array {
+    if (!in_array($config->environment, ['local', 'testing'], true)) {
+        http_response_code(404);
+        return ['status' => 'not_found'];
+    }
+
+    return (new Streambase\Controllers\StreamStatusController(
+        new Streambase\Services\MediaMTXStatusService($config->mediamtxApiUrl)
+    ))->handle();
+});
 
 return $router;

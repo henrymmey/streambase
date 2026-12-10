@@ -15,6 +15,9 @@ final class Config
         public readonly string $appKey,
         public readonly string $databasePath,
         public readonly string $logPath,
+        public readonly string $mediamtxApiUrl,
+        public readonly string $publishUsername,
+        public readonly string $publishPassword,
     ) {
     }
 
@@ -46,6 +49,23 @@ final class Config
         self::validatePrivatePath($databasePath, 'Database');
         self::validatePrivatePath($logPath, 'Log');
 
+        $mediamtxApiUrl = rtrim(Env::get('MEDIAMTX_API_URL', 'http://mediamtx:9997') ?? 'http://mediamtx:9997', '/');
+        if (!filter_var($mediamtxApiUrl, FILTER_VALIDATE_URL) || parse_url($mediamtxApiUrl, PHP_URL_HOST) === null) {
+            throw new InvalidArgumentException('Invalid MediaMTX API URL.');
+        }
+
+        $publishUsername = Env::get('MTX_PUBLISH_USERNAME', 'streambase') ?? 'streambase';
+        if (!preg_match('/\A[A-Za-z0-9._-]{1,64}\z/', $publishUsername)) {
+            throw new InvalidArgumentException('Publishing username is invalid.');
+        }
+
+        $publishPassword = Env::get('MTX_PUBLISH_PASSWORD');
+        if ($publishPassword === null
+            || strlen($publishPassword) < 32
+            || str_contains($publishPassword, 'replace-with')) {
+            throw new InvalidArgumentException('Publishing password must contain at least 32 characters.');
+        }
+
         return new self(
             $environment,
             $debug,
@@ -53,6 +73,9 @@ final class Config
             $appKey,
             $databasePath,
             $logPath,
+            $mediamtxApiUrl,
+            $publishUsername,
+            $publishPassword,
         );
     }
 

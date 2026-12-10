@@ -41,6 +41,10 @@ docker compose up --build
 Open `http://localhost:8080/health`. The JSON health response should be
 `{"status":"ok"}` when the PHP application and SQLite database are available.
 
+In local or testing mode, `http://localhost:8080/health/stream` reports whether
+the fixed `live/stream` MediaMTX path is active. This route is disabled outside
+local and testing environments.
+
 For direct PHP development on a host with PDO SQLite enabled:
 
 ```bash

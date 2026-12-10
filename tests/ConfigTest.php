@@ -18,7 +18,18 @@ final class ConfigTest extends TestCase
         putenv('APP_KEY');
         putenv('DATABASE_PATH');
         putenv('LOG_PATH');
-        unset($_ENV['APP_ENV'], $_ENV['APP_DEBUG'], $_ENV['APP_URL'], $_ENV['APP_KEY'], $_ENV['DATABASE_PATH'], $_ENV['LOG_PATH']);
+        putenv('MEDIAMTX_API_URL');
+        putenv('MTX_PUBLISH_USERNAME');
+        putenv('MTX_PUBLISH_PASSWORD');
+        unset(
+            $_ENV['APP_ENV'], $_ENV['APP_DEBUG'], $_ENV['APP_URL'], $_ENV['APP_KEY'],
+            $_ENV['DATABASE_PATH'], $_ENV['LOG_PATH'], $_ENV['MEDIAMTX_API_URL'],
+            $_ENV['MTX_PUBLISH_USERNAME'], $_ENV['MTX_PUBLISH_PASSWORD']
+        );
+        putenv('MTX_PUBLISH_USERNAME=streambase');
+        putenv('MTX_PUBLISH_PASSWORD=' . str_repeat('p', 32));
+        $_ENV['MTX_PUBLISH_USERNAME'] = 'streambase';
+        $_ENV['MTX_PUBLISH_PASSWORD'] = str_repeat('p', 32);
     }
 
     public function testConfigurationUsesSafeDebugDefaultInProduction(): void
