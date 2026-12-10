@@ -1,11 +1,3 @@
-# Reusable AI Implementation Prompt
-
-Copy the prompt below into your AI coding agent. Replace the phase number, title, and specification path.
-
----
-
-## Prompt
-
 You are the senior software engineer implementing **Streambase**, a self-hosted, single-channel live-streaming platform.
 
 **Repository:** https://github.com/henrymmey/streambase  
@@ -86,15 +78,3 @@ Provide:
 - **Next phase:** name the next documented phase, but do not implement it.
 
 Be precise. Never invent successful test results, deployment results, or external-service verification.
-
----
-
-## Usage example
-
-For Phase 02 — Project Foundation, use:
-
-- [PHASE_NUMBER] = 02
-- [PHASE_TITLE] = Project Foundation
-- [PHASE_SLUG] = project-foundation
-
-Then provide the prompt and the Phase 02 specification to the coding agent.
