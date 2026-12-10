@@ -1,0 +1,10 @@
+.env
+/vendor/
+/.phpunit.cache/
+/storage/database/*
+/storage/logs/*
+/storage/uploads/*
+!/storage/database/.gitignore
+!/storage/logs/.gitignore
+!/storage/uploads/.gitignore
+!.gitignore

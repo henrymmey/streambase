@@ -97,6 +97,41 @@ Use HTTPS for the website. RTMP is not encrypted; document this limitation. Cons
 6. Admin, viewer, and publishing credentials are separate.
 7. SQLite is the initial database.
 8. No video payload passes through PHP.
+9. Docker Compose is the primary documented deployment path.
+
+## Deployment decision
+
+Use Docker Compose for the primary VPS and local development deployment. Compose makes the
+service boundaries, private networks, persistent storage, and restart behavior reproducible
+without prescribing a framework or duplicating application code.
+
+The Compose deployment must expose Nginx only for application traffic and RTMP publishing.
+PHP-FPM, SQLite storage, application private storage, and MediaMTX API/HLS management
+interfaces must remain on private Compose networks or loopback endpoints. Nginx may reach
+MediaMTX's HLS origin on the private network.
+
+Host systemd units are a deployment alternative, not the primary path. They must preserve
+the same trust boundaries and service responsibilities documented here.
+
+## Fixed stream interface
+
+Use one fixed publishing path named `stream`. OBS publishes to `rtmp://<host>/live/stream`;
+HLS is exposed through the same-origin route `/hls/stream/`.
+
+These are deployment interfaces, not application constants for event-specific configuration.
+The exact host and publishing credential remain outside version control. No public page,
+template, or browser asset may include the publishing credential.
+
+## Completion checklist
+
+- [x] Component responsibilities and dependencies are documented above.
+- [x] Publishing, viewing, and protected HLS request flows are documented.
+- [x] MediaMTX management and private application data are excluded from public exposure.
+- [x] HLS authorization is defined as an Nginx auth subrequest to PHP.
+- [x] The Docker Compose deployment approach is selected as the primary path.
+- [x] One fixed stream path is defined with no multi-stream abstraction.
+- [x] Credential separation and secret storage boundaries are documented.
+- [x] Nginx, PHP-FPM, SQLite, uploads, and MediaMTX network exposure are specified.
 
 ## Definition of done
 
