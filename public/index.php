@@ -9,9 +9,15 @@ try {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     $result = $router->dispatch($method, $path);
 
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    echo json_encode($result, JSON_UNESCAPED_SLASHES);
+    if (is_string($result)) {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo $result;
+    } else {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($result, JSON_UNESCAPED_SLASHES);
+    }
 } catch (Throwable $error) {
     $logDirectory = dirname(__DIR__) . '/storage/logs';
     if (!is_dir($logDirectory)) {

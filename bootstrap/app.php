@@ -21,6 +21,11 @@ $pdo = Database::connect($config->databasePath);
 (new Migrator($pdo))->migrate(dirname(__DIR__) . '/database/migrations');
 
 $router = new Router();
+$router->get('/', static function () use ($pdo): string {
+    return (new Streambase\Controllers\ViewerController(
+        new Streambase\Repositories\SettingsRepository($pdo)
+    ))->handle();
+});
 $router->get('/health', static function () use ($pdo): array {
     return (new Streambase\Controllers\HealthController($pdo))->handle();
 });

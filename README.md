@@ -55,6 +55,19 @@ composer migrate
 php -S 127.0.0.1:8080 -t public
 ```
 
+## Viewer experience
+
+The public viewer is served at `/`. Event title and description are read from
+the `event_title` and `event_description` settings; an optional
+`event_logo_path` is also read when it points to a safe `/uploads/...` path.
+If no settings exist, the page displays a generic "Live Stream" heading without
+branding.
+
+The player requests the same-origin fixed HLS route
+`/hls/stream/index.m3u8`. Browsers with native HLS support use native playback;
+other supported browsers load the bundled hls.js asset. The page does not
+autoplay with sound and provides browser-native video controls.
+
 The web document root is `public/`. Private application code, environment files,
 SQLite databases, logs, and uploads are outside that directory. Never copy real
 credentials or runtime data into this repository.
