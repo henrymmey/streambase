@@ -18,12 +18,14 @@ final class ConfigTest extends TestCase
         putenv('APP_KEY');
         putenv('DATABASE_PATH');
         putenv('LOG_PATH');
+        putenv('UPLOADS_PATH');
         putenv('MEDIAMTX_API_URL');
         putenv('MTX_PUBLISH_USERNAME');
         putenv('MTX_PUBLISH_PASSWORD');
         unset(
             $_ENV['APP_ENV'], $_ENV['APP_DEBUG'], $_ENV['APP_URL'], $_ENV['APP_KEY'],
             $_ENV['DATABASE_PATH'], $_ENV['LOG_PATH'], $_ENV['MEDIAMTX_API_URL'],
+            $_ENV['UPLOADS_PATH'],
             $_ENV['MTX_PUBLISH_USERNAME'], $_ENV['MTX_PUBLISH_PASSWORD']
         );
         putenv('MTX_PUBLISH_USERNAME=streambase');
@@ -55,6 +57,25 @@ final class ConfigTest extends TestCase
     {
         putenv('APP_ENV=local');
         putenv('APP_KEY=replace-with-a-random-32-character-key');
+
+        $this->expectException(\InvalidArgumentException::class);
+        Config::fromEnvironment();
+    }
+
+    public function testUploadsPathCannotBeThePublicDocumentRoot(): void
+    {
+        putenv('APP_KEY=' . str_repeat('a', 32));
+        putenv('UPLOADS_PATH=' . dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public');
+
+        $this->expectException(\InvalidArgumentException::class);
+        Config::fromEnvironment();
+    }
+
+    public function testUploadsPathCannotBeCreatedInsideThePublicDocumentRoot(): void
+    {
+        putenv('APP_KEY=' . str_repeat('a', 32));
+        putenv('UPLOADS_PATH=' . dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public'
+            . DIRECTORY_SEPARATOR . 'uploads-not-created');
 
         $this->expectException(\InvalidArgumentException::class);
         Config::fromEnvironment();

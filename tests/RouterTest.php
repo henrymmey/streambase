@@ -28,4 +28,12 @@ final class RouterTest extends TestCase
         self::assertSame(404, http_response_code());
         self::assertSame(['status' => 'not_found'], $result);
     }
+
+    public function testPostRouteDispatches(): void
+    {
+        $router = new Router();
+        $router->post('/submit', static fn(): array => ['status' => 'accepted']);
+
+        self::assertSame(['status' => 'accepted'], $router->dispatch('POST', '/submit'));
+    }
 }

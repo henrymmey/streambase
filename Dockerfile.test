@@ -1,8 +1,11 @@
 FROM php:8.4-cli-alpine
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-RUN apk add --no-cache git unzip sqlite sqlite-dev \
-    && docker-php-ext-install pdo_sqlite
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS sqlite-dev libpng-dev libjpeg-turbo-dev \
+    && apk add --no-cache git unzip sqlite libpng libjpeg-turbo \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" fileinfo gd pdo_sqlite \
+    && apk del .build-deps
 
 WORKDIR /app
 COPY composer.json composer.lock ./

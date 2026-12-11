@@ -14,7 +14,13 @@ final class StreamStatusController
 
     public function handle(): array
     {
-        if (!$this->statusService->isStreamActive()) {
+        $status = $this->statusService->streamStatus();
+        if ($status === null) {
+            http_response_code(503);
+            return ['status' => 'unknown'];
+        }
+
+        if (!$status) {
             http_response_code(503);
             return ['status' => 'offline'];
         }

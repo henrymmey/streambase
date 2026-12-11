@@ -9,7 +9,9 @@ use Streambase\Controllers\ViewerController;
 use Streambase\Database\Database;
 use Streambase\Database\Migrator;
 use Streambase\Repositories\SettingsRepository;
+use Streambase\Support\Csrf;
 use Streambase\Support\Router;
+use Streambase\Support\SessionManager;
 
 final class ViewerExperienceTest extends TestCase
 {
@@ -47,22 +49,22 @@ final class ViewerExperienceTest extends TestCase
         ]);
         $insert->execute([
             'key' => 'event_logo_path',
-            'value' => '/uploads/logos/event.png',
+            'value' => '0123456789abcdef0123456789abcdef.png',
             'updated_at' => gmdate('c'),
         ]);
 
-        $html = (new ViewerController(new SettingsRepository($pdo)))->handle();
+        $html = $this->viewerController($pdo)->handle();
 
         self::assertStringContainsString('&lt;strong&gt;Spring Showcase&lt;/strong&gt;', $html);
         self::assertStringContainsString('Doors open &amp; seating is limited', $html);
-        self::assertStringContainsString('src="/uploads/logos/event.png"', $html);
+        self::assertStringContainsString('src="/uploads/0123456789abcdef0123456789abcdef.png"', $html);
         self::assertStringContainsString('/hls/stream/index.m3u8', $html);
     }
 
     public function testMissingOptionalBrandingUsesSafeGenericDefaults(): void
     {
         $pdo = $GLOBALS['viewer_test_pdo'];
-        $html = (new ViewerController(new SettingsRepository($pdo)))->handle();
+        $html = $this->viewerController($pdo)->handle();
 
         self::assertStringContainsString('<h1>Live Stream</h1>', $html);
         self::assertStringNotContainsString('class="event-logo"', $html);
@@ -81,7 +83,7 @@ final class ViewerExperienceTest extends TestCase
             'updated_at' => gmdate('c'),
         ]);
 
-        $html = (new ViewerController(new SettingsRepository($pdo)))->handle();
+        $html = $this->viewerController($pdo)->handle();
 
         self::assertStringNotContainsString('example.com', $html);
         self::assertStringNotContainsString('class="event-logo"', $html);
@@ -91,9 +93,7 @@ final class ViewerExperienceTest extends TestCase
     {
         $pdo = $GLOBALS['viewer_test_pdo'];
         $router = new Router();
-        $router->get('/', static fn(): string => (new ViewerController(
-            new SettingsRepository($pdo)
-        ))->handle());
+        $router->get('/', fn(): string => $this->viewerController($pdo)->handle());
 
         ob_start();
         $html = $router->dispatch('GET', '/');
@@ -134,5 +134,15 @@ final class ViewerExperienceTest extends TestCase
         self::assertStringContainsString('hls.destroy()', $javascript);
         self::assertStringContainsString('pagehide', $javascript);
         self::assertStringNotContainsString('autoplay', $javascript);
+    }
+
+    private function viewerController(\PDO $pdo): ViewerController
+    {
+        $sessions = new SessionManager(false);
+        return new ViewerController(
+            new SettingsRepository($pdo),
+            $sessions,
+            new Csrf($sessions),
+        );
     }
 }

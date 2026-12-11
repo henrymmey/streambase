@@ -10,8 +10,11 @@ COPY public public
 RUN composer dump-autoload --optimize --no-dev
 
 FROM php:8.4-fpm-alpine
-RUN apk add --no-cache sqlite sqlite-dev \
-    && docker-php-ext-install pdo_sqlite
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS sqlite-dev libpng-dev libjpeg-turbo-dev \
+    && apk add --no-cache sqlite libpng libjpeg-turbo \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" fileinfo gd pdo_sqlite \
+    && apk del .build-deps
 
 WORKDIR /var/www/html
 COPY --from=composer /app/vendor /var/www/html/vendor

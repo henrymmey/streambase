@@ -25,6 +25,9 @@ final class MediaPipelineTest extends TestCase
         self::assertStringContainsString('path: live/stream', $mediamtx);
         self::assertStringContainsString('location ^~ /hls/stream/', $nginx);
         self::assertStringContainsString('http://mediamtx:8888', $nginx);
+        self::assertStringContainsString('auth_request /internal/hls-auth;', $nginx);
+        self::assertStringContainsString('location = /internal/hls-auth', $nginx);
+        self::assertStringContainsString('fastcgi_pass php:9000;', $nginx);
     }
 
     public function testPublishingSecretIsNotPresentInPublicOrNginxFiles(): void
@@ -40,6 +43,19 @@ final class MediaPipelineTest extends TestCase
             self::assertIsString($contents);
             self::assertStringNotContainsString('replace-with-a-unique-publishing-secret', $contents);
         }
+    }
+
+    public function testLogoStorageIsServedReadOnlyOutsideTheWebRoot(): void
+    {
+        $compose = file_get_contents(dirname(__DIR__) . '/docker-compose.yml');
+        $nginx = file_get_contents(dirname(__DIR__) . '/deploy/nginx/default.conf');
+
+        self::assertIsString($compose);
+        self::assertIsString($nginx);
+        self::assertStringContainsString('streambase_uploads:/var/www/html/storage/uploads:ro', $compose);
+        self::assertStringContainsString('location ^~ /uploads/', $nginx);
+        self::assertStringContainsString('alias /var/www/html/storage/uploads/', $nginx);
+        self::assertStringContainsString('client_max_body_size 3m;', $nginx);
     }
 
     public function testStatusControllerReportsOfflineAndActiveStates(): void
@@ -60,5 +76,29 @@ final class MediaPipelineTest extends TestCase
         http_response_code(200);
         self::assertSame(['status' => 'active'], (new StreamStatusController($active))->handle());
         self::assertSame(200, http_response_code());
+    }
+
+    public function testStatusControllerReportsUnknownWhenMediaMtxCannotBeQueried(): void
+    {
+        $unknown = new MediaMTXStatusService(
+            'http://mediamtx:9997',
+            static fn(string $url): string => 'not-json'
+        );
+
+        http_response_code(200);
+        self::assertSame(['status' => 'unknown'], (new StreamStatusController($unknown))->handle());
+        self::assertSame(503, http_response_code());
+
+        $unavailable = new MediaMTXStatusService(
+            'http://mediamtx:9997',
+            static fn(string $url): false => false
+        );
+        self::assertNull($unavailable->streamStatus());
+
+        $invalidItems = new MediaMTXStatusService(
+            'http://mediamtx:9997',
+            static fn(string $url): string => '{"items":[{"ready":true}]}'
+        );
+        self::assertNull($invalidItems->streamStatus());
     }
 }

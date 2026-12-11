@@ -13,11 +13,11 @@ final class MediaMTXStatusService
     {
     }
 
-    public function isStreamActive(): bool
+    public function streamStatus(): ?bool
     {
         if ($this->requester !== null) {
             $body = ($this->requester)($this->apiUrl . '/v3/paths/list');
-            return $this->parseActiveStream($body);
+            return $this->parseStreamStatus($body);
         }
 
         $context = stream_context_create([
@@ -30,28 +30,48 @@ final class MediaMTXStatusService
 
         $body = @file_get_contents($this->apiUrl . '/v3/paths/list', false, $context);
         if ($body === false) {
-            return false;
+            return null;
         }
 
-        return $this->parseActiveStream($body);
+        $statusLine = $http_response_header[0] ?? '';
+        if (!preg_match('/\AHTTP\/\S+\s+200(?:\s|\z)/', $statusLine)) {
+            return null;
+        }
+
+        return $this->parseStreamStatus($body);
     }
 
-    private function parseActiveStream(string|false $body): bool
+    public function isStreamActive(): bool
+    {
+        return $this->streamStatus() === true;
+    }
+
+    private function parseStreamStatus(string|false $body): ?bool
     {
         if ($body === false) {
-            return false;
+            return null;
         }
 
         $decoded = json_decode($body, true);
-        if (!is_array($decoded)) {
-            return false;
+        if (!is_array($decoded) || !isset($decoded['items']) || !is_array($decoded['items'])) {
+            return null;
         }
 
-        foreach ($decoded['items'] ?? [] as $item) {
-            if (($item['name'] ?? null) === 'live/stream'
-                && (($item['ready'] ?? false) === true || ($item['ready'] ?? null) === 1)) {
+        foreach ($decoded['items'] as $item) {
+            if (!is_array($item) || !is_string($item['name'] ?? null)) {
+                return null;
+            }
+            if ($item['name'] !== 'live/stream') {
+                continue;
+            }
+
+            if (($item['ready'] ?? null) === true || ($item['ready'] ?? null) === 1) {
                 return true;
             }
+            if (($item['ready'] ?? null) === false || ($item['ready'] ?? null) === 0) {
+                return false;
+            }
+            return null;
         }
 
         return false;

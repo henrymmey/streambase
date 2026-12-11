@@ -15,6 +15,7 @@ final class Config
         public readonly string $appKey,
         public readonly string $databasePath,
         public readonly string $logPath,
+        public readonly string $uploadsPath,
         public readonly string $mediamtxApiUrl,
         public readonly string $publishUsername,
         public readonly string $publishPassword,
@@ -45,9 +46,12 @@ final class Config
             ?? dirname(__DIR__, 2) . '/storage/database/streambase.sqlite';
         $logPath = Env::get('LOG_PATH', dirname(__DIR__, 2) . '/storage/logs/app.log')
             ?? dirname(__DIR__, 2) . '/storage/logs/app.log';
+        $uploadsPath = Env::get('UPLOADS_PATH', dirname(__DIR__, 2) . '/storage/uploads')
+            ?? dirname(__DIR__, 2) . '/storage/uploads';
 
         self::validatePrivatePath($databasePath, 'Database');
         self::validatePrivatePath($logPath, 'Log');
+        self::validatePrivatePath($uploadsPath, 'Uploads');
 
         $mediamtxApiUrl = rtrim(Env::get('MEDIAMTX_API_URL', 'http://mediamtx:9997') ?? 'http://mediamtx:9997', '/');
         if (!filter_var($mediamtxApiUrl, FILTER_VALIDATE_URL) || parse_url($mediamtxApiUrl, PHP_URL_HOST) === null) {
@@ -73,6 +77,7 @@ final class Config
             $appKey,
             $databasePath,
             $logPath,
+            $uploadsPath,
             $mediamtxApiUrl,
             $publishUsername,
             $publishPassword,
@@ -81,14 +86,56 @@ final class Config
 
     private static function validatePrivatePath(string $path, string $label): void
     {
-        $publicDirectory = realpath(dirname(__DIR__, 2) . '/public');
-        $candidateDirectory = realpath(dirname($path));
-        if ($publicDirectory !== false && $candidateDirectory !== false && str_starts_with($candidateDirectory, $publicDirectory)) {
-            throw new InvalidArgumentException($label . ' path must be outside the public directory.');
-        }
-
         if ($path === '' || str_contains($path, "\0")) {
             throw new InvalidArgumentException($label . ' path is invalid.');
         }
+
+        $publicDirectory = realpath(dirname(__DIR__, 2) . '/public');
+        if ($publicDirectory !== false) {
+            $candidateDirectory = realpath(dirname($path));
+            $candidatePath = realpath($path);
+            if ($candidatePath === false) {
+                $candidatePath = $candidateDirectory === false
+                    ? $path
+                    : $candidateDirectory . DIRECTORY_SEPARATOR . basename($path);
+            }
+            $publicPath = self::normalizePath($publicDirectory);
+            $candidatePath = self::normalizePath($candidatePath);
+            if ($candidatePath === $publicPath
+                || str_starts_with($candidatePath, rtrim($publicPath, '/') . '/')) {
+                throw new InvalidArgumentException($label . ' path must be outside the public directory.');
+            }
+        }
+    }
+
+    private static function normalizePath(string $path): string
+    {
+        $path = str_replace('\\', '/', $path);
+        if (!str_starts_with($path, '/') && !preg_match('/\A[A-Za-z]:\//', $path)) {
+            $path = getcwd() . '/' . $path;
+        }
+
+        $prefix = '';
+        if (preg_match('/\A[A-Za-z]:\//', $path)) {
+            $prefix = substr($path, 0, 3);
+            $path = substr($path, 3);
+        } elseif (str_starts_with($path, '/')) {
+            $prefix = '/';
+            $path = substr($path, 1);
+        }
+
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                array_pop($segments);
+                continue;
+            }
+            $segments[] = $segment;
+        }
+
+        return rtrim($prefix . implode('/', $segments), '/');
     }
 }

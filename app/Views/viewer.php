@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** @var array{title: string, description: string, logoUrl: ?string, hlsUrl: string} $view */
+/** @var array{title: string, description: string, logoUrl: ?string, hlsUrl: string, locked: bool, unlockError: string, csrfToken: string} $view */
 
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $title = $escape($view['title']);
@@ -31,6 +31,20 @@ $hlsUrl = $escape($view['hlsUrl']);
             </div>
         </header>
 
+        <?php if ($view['locked']): ?>
+            <section class="access-panel" aria-labelledby="viewer-access-title">
+                <h2 id="viewer-access-title">Viewer access required</h2>
+                <?php if ($view['unlockError'] !== ''): ?>
+                    <p class="form-error" role="alert"><?= $escape($view['unlockError']) ?></p>
+                <?php endif; ?>
+                <form method="post" action="/viewer/unlock">
+                    <input type="hidden" name="csrf_token" value="<?= $escape($view['csrfToken']) ?>">
+                    <label for="viewer-password">Viewer password</label>
+                    <input id="viewer-password" name="viewer_password" type="password" autocomplete="current-password" required>
+                    <button type="submit">Unlock stream</button>
+                </form>
+            </section>
+        <?php else: ?>
         <section class="player-section" aria-label="Live stream player">
             <div class="player-frame">
                 <video id="stream-player"
@@ -47,6 +61,7 @@ $hlsUrl = $escape($view['hlsUrl']);
                 </div>
             </div>
         </section>
+        <?php endif; ?>
     </main>
 
     <script src="/assets/hls.min.js"></script>

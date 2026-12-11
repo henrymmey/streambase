@@ -13,8 +13,8 @@ The first deployment may be a school concert, but the product is generic: event 
 | 02 | [Project foundation](phases/02-project-foundation.md) | Complete — PHP application skeleton and local development setup |
 | 03 | [Streaming pipeline](phases/03-streaming-pipeline.md) | Complete — OBS publishing, MediaMTX ingest, and HLS output |
 | 04 | [Viewer experience](phases/04-viewer-experience.md) | Responsive viewer page and browser playback |
-| 05 | [Authentication and access control](phases/05-authentication-and-access-control.md) | Separate admin/viewer authentication and protected HLS |
-| 06 | [Administration and event configuration](phases/06-administration-and-event-configuration.md) | Editable branding and access settings |
+| 05 | [Authentication and access control](phases/05-authentication-and-access-control.md) | Complete — separate admin/viewer authentication and protected HLS |
+| 06 | [Administration and event configuration](phases/06-administration-and-event-configuration.md) | Implemented — automated checks pass; live container integration remains unverified |
 | 07 | [Reliability, deployment, and release](phases/07-reliability-deployment-and-release.md) | Production deployment and operational readiness |
 
 Implement phases in order. A phase is complete only when its acceptance criteria are verified and its tests pass.

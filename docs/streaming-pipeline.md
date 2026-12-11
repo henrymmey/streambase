@@ -25,10 +25,10 @@ MTX_PUBLISH_PASSWORD=<a-unique-random-secret-at-least-32-characters>
 ```
 
 MediaMTX authentication is username/password authentication with publishing
-permission only for `live/stream`. HLS reads are anonymous for the private
-pipeline route. Viewer password protection and protected HLS are introduced in
-a later phase. Keep the MediaMTX API, metrics, RTMP management, database, logs,
-and private storage off the public internet.
+permission only for `live/stream`. HLS reads are served through the same-origin
+Nginx route and authorization is enforced for every playlist and segment.
+Keep the MediaMTX API, metrics, RTMP management, database, logs, and private
+storage off the public internet.
 
 Configure OBS with:
 
@@ -64,6 +64,14 @@ docker compose up --build
 
 Check application health at `http://localhost:8080/health`. In local/testing
 mode, check `http://localhost:8080/health/stream`.
+The stream health route returns `active`, `offline`, or `unknown` (`503` when
+offline or unknown); an unavailable MediaMTX API is not reported as offline.
+
+Configure event branding and viewer access at `/admin` after administrator
+login. The dashboard reports MediaMTX status as active, offline, or unknown;
+unknown indicates the private API was unavailable or returned an invalid
+response. It also shows the OBS server URL and fixed stream key, but never the
+publishing password.
 
 Start OBS, then verify:
 

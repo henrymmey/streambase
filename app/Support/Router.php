@@ -14,6 +14,11 @@ final class Router
         $this->routes['GET'][$path] = $handler;
     }
 
+    public function post(string $path, callable $handler): void
+    {
+        $this->routes['POST'][$path] = $handler;
+    }
+
     public function dispatch(string $method, string $path): mixed
     {
         $path = '/' . trim(parse_url($path, PHP_URL_PATH) ?: '/', '/');
